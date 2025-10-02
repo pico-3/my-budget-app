@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NextAuth.js required models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+
+  // Budget app specific fields
+  categories    Category[]
+  budgets       Budget[]
+  expenses      Expense[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Budget app models
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  color     String?
+  userId    String
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budgets   Budget[]
+  expenses  Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, userId])
+}
+
+model Budget {
+  id         String    @id @default(cuid())
+  amount     Float
+  period     String    @default("MONTHLY") // WEEKLY, MONTHLY, YEARLY
+  startDate  DateTime
+  endDate    DateTime?
+  categoryId String
+  userId     String
+
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses   Expense[]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Expense {
+  id            String    @id @default(cuid())
+  amount        Float
+  description   String?
+  date          DateTime  @default(now())
+  category      String    // This should be categoryId for consistency
+  categoryId    String?   // For foreign key relation
+  paymentMethod String    @default("CASH") // CASH, CARD, BANK_TRANSFER
+  location      String?
+  user_id       String    // This should be userId for consistency
+  userId        String?   // For foreign key relation
+  budgetId      String?
+
+  categoryRef   Category? @relation(fields: [categoryId], references: [id])
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  budget        Budget?   @relation(fields: [budgetId], references: [id])
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
