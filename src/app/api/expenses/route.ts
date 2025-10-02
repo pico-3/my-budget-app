@@ -5,7 +5,6 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const categoryId = searchParams.get('categoryId')
-    const budgetId = searchParams.get('budgetId')
     const startDate = searchParams.get('startDate')
     const endDate = searchParams.get('endDate')
     const limit = searchParams.get('limit')
