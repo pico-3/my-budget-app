@@ -267,8 +267,10 @@ export default function Dashboard() {
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, value, total }) => {
-                      const percent = total > 0 ? (value / total) * 100 : 0;
+                    label={({ name, value }) => {
+                      const total = pieChartData.reduce((sum, item) => sum + item.value, 0);
+                      const numValue = Number(value) || 0;
+                      const percent = total > 0 ? (numValue / total) * 100 : 0;
                       return `${name} ${percent.toFixed(0)}%`;
                     }}
                     outerRadius={80}

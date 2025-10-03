@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
 
   // 実験的機能の有効化
   experimental: {
-    optimizeCss: true,
+    // optimizeCss: true, // Turbopackとの互換性問題のため一時的に無効化
     optimizePackageImports: ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-select', 'recharts'],
   },
 

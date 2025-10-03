@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
         },
       },
       include: {
-        category: {
+        categoryRef: {
           select: {
             id: true,
             name: true,
@@ -121,17 +121,19 @@ export async function GET(request: NextRequest) {
     })
 
     const categoryData = await Promise.all(
-      categorySpending.map(async (item) => {
-        const category = await prisma.category.findUnique({
-          where: { id: item.categoryId },
-          select: { name: true, color: true },
+      categorySpending
+        .filter((item) => item.categoryId !== null)
+        .map(async (item) => {
+          const category = await prisma.category.findUnique({
+            where: { id: item.categoryId! },
+            select: { name: true, color: true },
+          })
+          return {
+            categoryId: item.categoryId,
+            category: category,
+            total: item._sum.amount || 0,
+          }
         })
-        return {
-          categoryId: item.categoryId,
-          category: category,
-          total: item._sum.amount || 0,
-        }
-      })
     )
 
     return NextResponse.json({

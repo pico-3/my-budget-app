@@ -79,7 +79,14 @@ export default function ExpensesPage() {
   const updateExpenseLocal = localStorageData.updateExpense
 
 
-  const handleExpenseAdded = (expenseData?: any) => {
+  const handleExpenseAdded = (expenseData?: {
+    amount: number
+    description: string | null
+    date: string
+    paymentMethod: string
+    location: string | null
+    categoryId: string
+  }) => {
     if (testMode && expenseData) {
       // テストモードではローカルストレージに保存
       const categoryData = categories.find(cat => cat.id.toString() === expenseData.categoryId)
